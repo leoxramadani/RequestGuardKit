@@ -9,7 +9,7 @@
     <!-- NuGet metadata -->
     <PackageId>RequestGuardKit.AspNetCore</PackageId>
     <Version>0.1.0-preview.1</Version>
-    <Authors>Leo Tr</Authors>
+    <Authors>Leotrim Ramadani</Authors>
     <Description>
       ASP.NET Core middleware and endpoint filter integration for RequestGuardKit —
       drop-in idempotency for ASP.NET Core APIs.
@@ -34,7 +34,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="SSH.NET" Version="2026.0.0" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

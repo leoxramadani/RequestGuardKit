@@ -9,7 +9,7 @@
     <!-- NuGet metadata -->
     <PackageId>RequestGuardKit.Core</PackageId>
     <Version>0.1.0-preview.1</Version>
-    <Authors>Leo Tr</Authors>
+    <Authors>Leotrim Ramadani</Authors>
     <Description>
       Core abstractions, models, and in-memory provider for RequestGuardKit —
       idempotency for ASP.NET Core APIs.
@@ -26,7 +26,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="SSH.NET" Version="2026.0.0" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

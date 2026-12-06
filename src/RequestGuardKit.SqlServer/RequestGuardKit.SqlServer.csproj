@@ -8,7 +8,7 @@
 
     <PackageId>RequestGuardKit.SqlServer</PackageId>
     <Version>0.1.0-preview.1</Version>
-    <Authors>Leo Tr</Authors>
+    <Authors>Leotrim Ramadani</Authors>
     <Description>
       SQL Server storage provider for RequestGuardKit — durable idempotency for
       ASP.NET Core APIs using Microsoft.Data.SqlClient.
@@ -28,11 +28,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.*" />
     <PackageReference Include="Dapper" Version="2.*" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.*" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.*" />
-    <PackageReference Include="SSH.NET" Version="2026.0.0" />
   </ItemGroup>
 
 </Project>

@@ -8,7 +8,7 @@
 
     <PackageId>RequestGuardKit.Redis</PackageId>
     <Version>0.1.0-preview.1</Version>
-    <Authors>Leo Tr</Authors>
+    <Authors>Leotrim Ramadani</Authors>
     <Description>
       Redis storage provider for RequestGuardKit — distributed, atomic idempotency
       for ASP.NET Core APIs using StackExchange.Redis.
@@ -28,7 +28,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="SSH.NET" Version="2026.0.0" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="StackExchange.Redis" Version="2.*" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.*" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.*" />
