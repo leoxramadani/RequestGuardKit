@@ -1,0 +1,22 @@
+# Build outputs
+bin/
+obj/
+*.user
+.vs/
+.idea/
+*.suo
+
+# NuGet
+*.nupkg
+*.snupkg
+artifacts/
+
+# Local secrets — never commit
+appsettings.Development.json
+appsettings.Local.json
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

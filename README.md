@@ -1,0 +1,148 @@
+# RequestGuardKit
+
+**Simple, professionally engineered idempotency for ASP.NET Core APIs.**
+
+[![NuGet](https://img.shields.io/nuget/v/RequestGuardKit.AspNetCore.svg)](https://www.nuget.org/packages/RequestGuardKit.AspNetCore)
+[![CI](https://github.com/LeoTr/RequestGuardKit/actions/workflows/ci.yml/badge.svg)](https://github.com/LeoTr/RequestGuardKit/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+---
+
+## The problem
+
+A frontend sends a POST request to create an order. The server processes it successfully, but the network drops before the response arrives. The client retries — and now you have **two orders**.
+
+RequestGuardKit solves this by letting clients attach an `Idempotency-Key` header. The server stores the result of the first successful request and **replays it** on any subsequent retry with the same key.
+
+```
+POST /api/orders
+Idempotency-Key: 8f12a5c4-1234-4567-9876-123456789abc
+Content-Type: application/json
+
+{ "productId": 123, "quantity": 2 }
+```
+
+---
+
+## Features (v0.1)
+
+- `Idempotency-Key` HTTP header support
+- Global middleware **and** per-endpoint filter integration
+- Request fingerprinting (SHA-256) to block key reuse with different payloads
+- **Redis** storage provider (atomic `SET NX` + Lua compare-and-swap)
+- **SQL Server** storage provider (unique index + Dapper)
+- **In-memory** provider (unit testing / single-instance dev)
+- Configurable TTL, conflict behavior (409 or wait-and-retry), and status codes
+- Response replay with `X-Idempotency-Replayed` header
+- Full xUnit test suite + Testcontainers integration tests
+
+---
+
+## Installation
+
+```bash
+# Core abstractions (required)
+dotnet add package RequestGuardKit.Core
+
+# ASP.NET Core integration (required)
+dotnet add package RequestGuardKit.AspNetCore
+
+# Pick one storage provider:
+dotnet add package RequestGuardKit.Redis       # Redis
+dotnet add package RequestGuardKit.SqlServer   # SQL Server
+```
+
+---
+
+## Quick start
+
+### Option A — Global middleware
+
+```csharp
+// Program.cs
+builder.Services.AddIdempotency(options =>
+{
+    options.HeaderName        = "Idempotency-Key";
+    options.DefaultExpiration  = TimeSpan.FromHours(24);
+    options.OnConflict         = ConflictBehavior.WaitAndRetry;
+});
+
+// Choose a provider:
+builder.Services.AddIdempotencyRedis("localhost:6379");
+// or:
+// builder.Services.AddIdempotencySqlServer(connectionString);
+
+var app = builder.Build();
+app.UseIdempotency();  // applies to all POST, PUT, PATCH
+```
+
+### Option B — Per-endpoint filter
+
+```csharp
+app.MapPost("/api/orders", CreateOrder)
+   .RequireIdempotency();  // only this endpoint is guarded
+```
+
+### SQL Server schema
+
+Call once at startup:
+
+```csharp
+await SqlServerIdempotencyMigrator.EnsureSchemaAsync(connectionString);
+```
+
+Or apply the SQL script manually: [`docs/sql/create_idempotency_table.md`](docs/sql/create_idempotency_table.md)
+
+---
+
+## Guarantees and limitations
+
+| Scenario | Behavior |
+|---|---|
+| Same key, same payload, completed | Replay stored response |
+| Same key, same payload, in-progress | 409 Conflict (or wait-and-retry) |
+| Same key, **different** payload | 422 Unprocessable Entity |
+| No `Idempotency-Key` header | Pass-through (no idempotency applied) |
+| App crash before `CompleteAsync` | Key stays **Processing** until TTL; client gets 409 |
+
+> **Crash-safety limitation**: If the application commits a business operation (e.g., SQL order INSERT) and then crashes before recording the idempotency result, a client retry may re-execute the operation. Design your business logic to be idempotent at the database layer too (e.g., unique constraint on a client-supplied reference ID).
+
+See [`docs/failure-scenarios.md`](docs/failure-scenarios.md) for a full analysis.
+
+---
+
+## Architecture
+
+See [`docs/architecture.md`](docs/architecture.md).
+
+---
+
+## Running locally
+
+```bash
+# Start Redis + SQL Server
+docker compose up -d
+
+# Run all unit tests
+dotnet test tests/RequestGuardKit.Core.Tests
+dotnet test tests/RequestGuardKit.AspNetCore.Tests
+
+# Run integration tests (requires Docker)
+dotnet test tests/RequestGuardKit.IntegrationTests
+
+# Run the sample API
+dotnet run --project samples/RequestGuardKit.SampleApi
+# → http://localhost:5000/swagger
+```
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).

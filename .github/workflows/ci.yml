@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build & Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.x"
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore -c Release
+
+      - name: Unit Tests (Core)
+        run: dotnet test tests/RequestGuardKit.Core.Tests --no-build -c Release --logger trx
+
+      - name: Unit Tests (AspNetCore)
+        run: dotnet test tests/RequestGuardKit.AspNetCore.Tests --no-build -c Release --logger trx
+
+      - name: Check pack
+        run: |
+          dotnet pack src/RequestGuardKit.Core      -c Release --no-build
+          dotnet pack src/RequestGuardKit.AspNetCore -c Release --no-build
+          dotnet pack src/RequestGuardKit.Redis      -c Release --no-build
+          dotnet pack src/RequestGuardKit.SqlServer  -c Release --no-build
+
+  integration-tests:
+    name: Integration Tests (Docker)
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Dev_Strong_Pass123!"
+          MSSQL_PID: Developer
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Dev_Strong_Pass123! -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.x"
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore -c Release
+
+      - name: Integration Tests
+        run: dotnet test tests/RequestGuardKit.IntegrationTests -c Release --logger trx
+        env:
+          REDIS_CONNECTION: "localhost:6379"
+          SQLSERVER_CONNECTION: "Server=localhost,1433;Database=RequestGuardKitIntTests;User Id=sa;Password=Dev_Strong_Pass123!;TrustServerCertificate=True"
+
+  publish:
+    name: Publish to NuGet
+    runs-on: ubuntu-latest
+    needs: [build-and-test, integration-tests]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    permissions:
+      id-token: write  # Required for OIDC trusted publishing
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.x"
+
+      - name: Restore & Build
+        run: dotnet build -c Release
+
+      - name: Pack
+        run: |
+          dotnet pack src/RequestGuardKit.Core      -c Release -o ./artifacts
+          dotnet pack src/RequestGuardKit.AspNetCore -c Release -o ./artifacts
+          dotnet pack src/RequestGuardKit.Redis      -c Release -o ./artifacts
+          dotnet pack src/RequestGuardKit.SqlServer  -c Release -o ./artifacts
+
+      - name: Push to NuGet (Trusted Publishing / OIDC)
+        run: dotnet nuget push ./artifacts/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }}

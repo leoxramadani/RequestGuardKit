@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="SSH.NET" Version="2026.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="7.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\RequestGuardKit.AspNetCore\RequestGuardKit.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\RequestGuardKit.Core\RequestGuardKit.Core.csproj" />
+    <ProjectReference Include="..\..\src\RequestGuardKit.SqlServer\RequestGuardKit.SqlServer.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,6 @@
+@RequestGuardKit.SampleApi_HostAddress = http://localhost:5275
+
+GET {{RequestGuardKit.SampleApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
