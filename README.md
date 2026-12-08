@@ -3,7 +3,7 @@
 **Simple, professionally engineered idempotency for ASP.NET Core APIs.**
 
 [![NuGet](https://img.shields.io/nuget/v/RequestGuardKit.AspNetCore.svg)](https://www.nuget.org/packages/RequestGuardKit.AspNetCore)
-[![CI](https://github.com/LeoTr/RequestGuardKit/actions/workflows/ci.yml/badge.svg)](https://github.com/LeoTr/RequestGuardKit/actions)
+[![CI](https://github.com/leoxramadani/RequestGuardKit/actions/workflows/ci.yml/badge.svg)](https://github.com/LeoTr/RequestGuardKit/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
