@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="128" y1="32" x2="128" y2="224" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#494ba7ff"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+    <linearGradient id="shieldStroke" x1="48" y1="32" x2="208" y2="224" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="88" y1="96" x2="168" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#28237eff"/>
+      <stop offset="100%" stop-color="#28237eff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded square badge -->
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="url(#bgGrad)" stroke="#334155" stroke-width="4"/>
+
+  <!-- Outer geometric shield -->
+  <path d="M128 34 L204 62 V124 C204 170 171 206 128 222 C85 206 52 170 52 124 V62 Z"
+        fill="url(#shieldGrad)" fill-opacity="0.22"
+        stroke="url(#shieldStroke)" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- Inner shield subtle frame -->
+  <path d="M128 48 L190 71 V123 C190 161 163 192 128 206 C93 192 66 161 66 123 V71 Z"
+        fill="#0F172A" fill-opacity="0.72"
+        stroke="#28237eff" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Left JSON curly brace '{' -->
+  <path d="M98 86 C89 86 85 90 85 99 V114 C85 120 81 124 75 126 C81 128 85 132 85 138 V153 C85 162 89 166 98 166"
+        stroke="#94A3B8" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right JSON curly brace '}' -->
+  <path d="M158 86 C167 86 171 90 171 99 V114 C171 120 175 124 181 126 C175 128 171 132 171 138 V153 C171 162 167 166 158 166"
+        stroke="#94A3B8" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- JSON request payload lines inside braces -->
+  <rect x="106" y="102" width="44" height="9" rx="4.5" fill="url(#accentGrad)"/>
+  <rect x="106" y="121.5" width="32" height="9" rx="4.5" fill="#94A3B8"/>
+  <rect x="106" y="141" width="44" height="9" rx="4.5" fill="url(#accentGrad)"/>
+
+  </svg>
