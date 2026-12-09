@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
 
     <PackageId>RequestGuardKit.SqlServer</PackageId>
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.2.1-preview.1</Version>
     <Authors>Leotrim Ramadani</Authors>
     <Description>
       SQL Server storage provider for RequestGuardKit — durable idempotency for
