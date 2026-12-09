@@ -4,7 +4,7 @@ Thank you for your interest in contributing!
 
 ## Reporting bugs
 
-Open a [GitHub Issue](https://github.com/LeoTr/RequestGuardKit/issues) and include:
+Open a [GitHub Issue](https://github.com/leoxramadani/RequestGuardKit/issues) and include:
 - .NET version and OS
 - Minimal reproduction code
 - Expected vs actual behavior
@@ -42,4 +42,4 @@ dotnet test tests/RequestGuardKit.IntegrationTests
 
 ## Questions
 
-Open a [GitHub Discussion](https://github.com/LeoTr/RequestGuardKit/discussions).
+Open a [GitHub Discussion](https://github.com/leoxramadani/RequestGuardKit/discussions).

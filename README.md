@@ -3,7 +3,7 @@
 **Simple, professionally engineered idempotency for ASP.NET Core APIs.**
 
 [![NuGet](https://img.shields.io/nuget/v/RequestGuardKit.AspNetCore.svg)](https://www.nuget.org/packages/RequestGuardKit.AspNetCore)
-[![CI](https://github.com/leoxramadani/RequestGuardKit/actions/workflows/ci.yml/badge.svg)](https://github.com/LeoTr/RequestGuardKit/actions)
+[![CI](https://github.com/leoxramadani/RequestGuardKit/actions/workflows/ci.yml/badge.svg)](https://github.com/leoxramadani/RequestGuardKit/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
@@ -27,7 +27,7 @@ Content-Type: application/json
 ## Features (v0.1)
 
 - `Idempotency-Key` HTTP header support
-- Global middleware **and** per-endpoint filter integration
+- Global middleware (`UseIdempotency()`), `[Idempotent]` controller/action attribute, **and** Minimal API endpoint filter (`.RequireIdempotency()`)
 - Request fingerprinting (SHA-256) to block key reuse with different payloads
 - **Redis** storage provider (atomic `SET NX` + Lua compare-and-swap)
 - **SQL Server** storage provider (unique index + Dapper)
@@ -76,11 +76,29 @@ var app = builder.Build();
 app.UseIdempotency();  // applies to all POST, PUT, PATCH
 ```
 
-### Option B — Per-endpoint filter
+### Option B — Per-endpoint filter (Minimal APIs)
 
 ```csharp
 app.MapPost("/api/orders", CreateOrder)
    .RequireIdempotency();  // only this endpoint is guarded
+```
+
+### Option C — `[Idempotent]` attribute (MVC Controllers)
+
+Use `[Idempotent]` on a controller class or specific action method when you want opt-in idempotency without calling `app.UseIdempotency()`:
+
+```csharp
+[ApiController]
+[Route("api/orders")]
+public class OrdersController : ControllerBase
+{
+    [HttpPost]
+    [Idempotent] // Only this action is guarded
+    public IActionResult CreateOrder([FromBody] CreateOrderRequest request)
+    {
+        return Created($"/api/orders/{id}", order);
+    }
+}
 ```
 
 ### SQL Server schema
@@ -113,7 +131,7 @@ See [`docs/failure-scenarios.md`](docs/failure-scenarios.md) for a full analysis
 
 ## Architecture
 
-See [`docs/architecture.md`](docs/architecture.md).
+See [`docs/architecture.md`](docs/architecture.md) and [`docs/release-notes.md`](docs/release-notes.md).
 
 ---
 
@@ -132,7 +150,7 @@ dotnet test tests/RequestGuardKit.IntegrationTests
 
 # Run the sample API
 dotnet run --project samples/RequestGuardKit.SampleApi
-# → http://localhost:5000/swagger
+# → http://localhost:5275/swagger
 ```
 
 ---

@@ -17,7 +17,8 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <RepositoryUrl>https://github.com/LeoTr/RequestGuardKit</RepositoryUrl>
+    <PackageReleaseNotes>Distributed Redis store with atomic SET NX EX, Lua compare-and-swap scripts, source-generated JSON, and NuGet package icon.</PackageReleaseNotes>
+    <RepositoryUrl>https://github.com/leoxramadani/RequestGuardKit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
