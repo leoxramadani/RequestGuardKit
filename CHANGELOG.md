@@ -6,6 +6,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- `[Idempotent]` attribute (`IdempotentAttribute` + `IdempotentResourceFilter`) for opt-in idempotency on MVC controllers and action methods without global middleware
+- Unit tests for `[Idempotent]` (`IdempotentAttributeTests`)
+
 ## [0.1.0-preview.1] – 2026-12-01
 
 ### Added
