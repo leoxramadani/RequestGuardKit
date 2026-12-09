@@ -6,7 +6,7 @@
 RequestGuardKit/
 ├── src/
 │   ├── RequestGuardKit.Core/           ← Zero external deps; interfaces & models
-│   ├── RequestGuardKit.AspNetCore/     ← Middleware + endpoint filter + DI wiring
+│   ├── RequestGuardKit.AspNetCore/     ← Middleware + [Idempotent] attribute + endpoint filter + DI wiring
 │   ├── RequestGuardKit.Redis/          ← StackExchange.Redis storage provider
 │   └── RequestGuardKit.SqlServer/      ← Microsoft.Data.SqlClient + Dapper provider
 ├── tests/
@@ -18,6 +18,7 @@ RequestGuardKit/
 └── docs/
     ├── architecture.md
     ├── failure-scenarios.md
+    ├── release-notes.md
     └── sql/
         └── create_idempotency_table.md
 ```
@@ -31,7 +32,7 @@ RequestGuardKit/
 | Redis | Core, StackExchange.Redis |
 | SqlServer | Core, Microsoft.Data.SqlClient, Dapper |
 | Tests | Appropriate src project + xUnit + FluentAssertions |
-| SampleApi | AspNetCore, Core |
+| SampleApi | AspNetCore, Core, SqlServer |
 
 ## Request lifecycle (state machine)
 

@@ -18,9 +18,10 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <RepositoryUrl>https://github.com/LeoTr/RequestGuardKit</RepositoryUrl>
+    <PackageReleaseNotes>Core abstractions, SHA-256 request fingerprinting, InMemoryIdempotencyStore, and NuGet package icon.</PackageReleaseNotes>
+    <RepositoryUrl>https://github.com/leoxramadani/RequestGuardKit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/LeoTr/RequestGuardKit</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/leoxramadani/RequestGuardKit</PackageProjectUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <Deterministic>true</Deterministic>
