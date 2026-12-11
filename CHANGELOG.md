@@ -10,9 +10,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `[Idempotent]` attribute (`IdempotentAttribute` + `IdempotentResourceFilter`) for opt-in idempotency on MVC controllers and action methods without global middleware
 - Unit tests for `[Idempotent]` (`IdempotentAttributeTests`)
 
-## [0.1.0-preview.1] – 2026-12-01
+## [0.1.1-preview.1] – 2026-12-11
 
 ### Added
+-  Frontend tips and tricks for idempotency key management and creation in `docs/frontend.md`
 - `IIdempotencyStore` and `IRequestFingerprintProvider` abstractions in `RequestGuardKit.Core`
 - `InMemoryIdempotencyStore` for unit testing and single-instance development
 - `Sha256RequestFingerprintProvider` using SHA-256 over `METHOD:PATH:body`
