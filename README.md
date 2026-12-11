@@ -134,6 +134,12 @@ See [`docs/failure-scenarios.md`](docs/failure-scenarios.md) for a full analysis
 
 ---
 
+## Frontend integration
+
+See [`docs/frontend.md`](docs/frontend.md) for tips on generating and reusing idempotency keys in your frontend code.
+
+---
+
 ## Architecture
 
 See [`docs/architecture.md`](docs/architecture.md) and [`docs/release-notes.md`](docs/release-notes.md).
