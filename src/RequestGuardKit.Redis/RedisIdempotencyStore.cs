@@ -30,27 +30,26 @@ public sealed class RedisIdempotencyStore : IIdempotencyStore
 
     // Lua: compare-and-delete — only delete if lock token matches
     private const string ReleaseScript = """
-        if redis.call("GET", KEYS[1]) == ARGV[1] then
-            return redis.call("DEL", KEYS[1])
-        else
-            return 0
-        end
-        """;
+    local existing = redis.call("GET", KEYS[1])
+    if not existing then return 0 end
+    local record = cjson.decode(existing)
+    if record.lockToken == ARGV[1] then
+        return redis.call("DEL", KEYS[1])
+    end
+    return 0
+    """;
 
     // Lua: compare-and-update — only update state if lock token matches
     private const string CompleteScript = """
-        local existing = redis.call("GET", KEYS[1])
-        if existing then
-            local record = cjson.decode(existing)
-            if record.LockToken == ARGV[1] then
-                record.State = "Completed"
-                record.Response = cjson.decode(ARGV[2])
-                redis.call("SET", KEYS[1], cjson.encode(record), "KEEPTTL")
-                return 1
-            end
-        end
-        return 0
-        """;
+    local existing = redis.call("GET", KEYS[1])
+    if not existing then return 0 end
+    local record = cjson.decode(existing)
+    if record.lockToken == ARGV[1] then
+        redis.call("SET", KEYS[1], ARGV[2], "KEEPTTL")
+        return 1
+    end
+    return 0
+    """;
 
     public RedisIdempotencyStore(IConnectionMultiplexer multiplexer)
     {
@@ -110,14 +109,20 @@ public sealed class RedisIdempotencyStore : IIdempotencyStore
         CachedResponse response,
         CancellationToken cancellationToken = default)
     {
-        var redisKey = BuildKey(key);
-        var responseJson = JsonSerializer.Serialize(
-            response, RedisSerializerContext.Default.CachedResponse);
+        var existing = await GetAsync(key, cancellationToken);
+        if (existing is null) return;
 
+        existing.State = IdempotencyKeyState.Completed;
+        existing.Response = response;
+
+        var json = JsonSerializer.Serialize(
+            existing, RedisSerializerContext.Default.IdempotencyRecord);
+
+        // The script re-checks the lock token atomically before overwriting
         await _db.ScriptEvaluateAsync(
             CompleteScript,
-            [redisKey],
-            [lockToken, responseJson]);
+            [BuildKey(key)],
+            [lockToken, json]);
     }
 
     /// <inheritdoc/>

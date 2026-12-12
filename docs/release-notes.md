@@ -39,7 +39,9 @@ This document tracks the release notes for each of the four **RequestGuardKit** 
   - Added `Sha256RequestFingerprintProvider` and thread-safe `InMemoryIdempotencyStore`.
 - **Unreleased (Next)**
   - Added NuGet package icon (`icon.png`) and removed unused transitive dependencies.
-
+- **0.1.3-preview.1**
+  - Added support for .NET 8, 9, and 10.
+	
 ### `RequestGuardKit.AspNetCore`
 - **0.1.0-preview.1**
   - Initial preview release (`net10.0`).
@@ -47,6 +49,10 @@ This document tracks the release notes for each of the four **RequestGuardKit** 
 - **Unreleased (Next)**
   - Added `[Idempotent]` attribute (`IdempotentAttribute` + `IdempotentResourceFilter`) for opt-in idempotency on MVC controllers and actions without global middleware.
   - Added NuGet package icon (`icon.png`).
+- **0.2.1-preview.1**
+  - Added idempotent attribute support for MVC controllers and actions without global middleware.
+- **0.1.3-preview.1**
+  - Added support for .NET 8, 9, and 10.
 
 ### `RequestGuardKit.Redis`
 - **0.1.0-preview.1**
@@ -55,6 +61,10 @@ This document tracks the release notes for each of the four **RequestGuardKit** 
   - Added `AddIdempotencyRedis(...)` DI registration extensions.
 - **Unreleased (Next)**
   - Added NuGet package icon (`icon.png`).
+- **0.2.1-preview.1**
+  - Added idempotent attribute support for MVC controllers and actions without global middleware.
+- **0.1.3-preview.1**
+  - Added support for .NET 8, 9, and 10.
 
 ### `RequestGuardKit.SqlServer`
 - **0.1.0-preview.1**
@@ -63,3 +73,7 @@ This document tracks the release notes for each of the four **RequestGuardKit** 
   - Added `SqlServerIdempotencyMigrator.EnsureSchemaAsync(...)` and `AddIdempotencySqlServer(...)`.
 - **Unreleased (Next)**
   - Added NuGet package icon (`icon.png`).
+- **0.2.1-preview.1**
+  - Added idempotent attribute support for MVC controllers and actions without global middleware.
+- **0.1.3-preview.1**
+  - Added support for .NET 8, 9, and 10.
