@@ -1,14 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
 
     <!-- NuGet metadata -->
     <PackageId>RequestGuardKit.Core</PackageId>
-    <Version>0.2.1-preview.1</Version>
+    <Version>0.3.0-preview.1</Version>
     <Authors>Leotrim Ramadani</Authors>
     <Description>
       Core abstractions, models, and in-memory provider for RequestGuardKit —
@@ -18,7 +18,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>Core abstractions, SHA-256 request fingerprinting, InMemoryIdempotencyStore, and NuGet package icon.</PackageReleaseNotes>
+    <PackageReleaseNotes>Added support for .NET 8, 9, and 10.</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/leoxramadani/RequestGuardKit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/leoxramadani/RequestGuardKit</PackageProjectUrl>
