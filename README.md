@@ -2,6 +2,9 @@
 
 **Simple, professionally engineered idempotency for ASP.NET Core APIs.**
 
+![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)
+![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet)
+![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)
 [![NuGet](https://img.shields.io/nuget/v/RequestGuardKit.AspNetCore.svg)](https://www.nuget.org/packages/RequestGuardKit.AspNetCore)
 ![Repository Status](https://img.shields.io/badge/repository-active-brightgreen)
 [![CI](https://github.com/leoxramadani/RequestGuardKit/actions/workflows/ci.yml/badge.svg)](https://github.com/LeoTr/RequestGuardKit/actions)
@@ -10,7 +13,6 @@
 [![Downloads](https://img.shields.io/nuget/dt/RequestGuardKit)](https://www.nuget.org/packages/RequestGuardKit.AspNetCore/0.1.0-preview.1)
 [![License](https://img.shields.io/github/license/leoxramadani/RequestGuardKit)](LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/leoxramadani/RequestGuardKit)](https://github.com/leoxramadani/RequestGuardKit/commits/main)
-![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)
 ---
 
 ## The problem

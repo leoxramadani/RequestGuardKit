@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-
+    
     <PackageId>RequestGuardKit.SqlServer</PackageId>
-    <Version>0.2.1-preview.1</Version>
+    <Version>0.3.0-preview.1</Version>
     <Authors>Leotrim Ramadani</Authors>
     <Description>
       SQL Server storage provider for RequestGuardKit — durable idempotency for
@@ -17,7 +17,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>Durable SQL Server store with unique-index atomicity, LockToken-guarded transitions, auto-migrator, and NuGet package icon.</PackageReleaseNotes>
+    <PackageReleaseNotes>Added support for .NET 8, 9, and 10.</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/leoxramadani/RequestGuardKit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
