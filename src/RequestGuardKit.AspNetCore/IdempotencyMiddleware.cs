@@ -12,22 +12,22 @@ namespace RequestGuardKit.AspNetCore;
 /// Requests without the header pass through unchanged.
 /// </para>
 /// </summary>
-public sealed class IdempotencyMiddleware
+public sealed class IdempotencyMiddleware(
+    RequestDelegate next,
+    ILogger<IdempotencyMiddleware> logger,
+    IOptions<IdempotencyOptions> options)
 {
-    private readonly RequestDelegate _next;
-    private readonly ILogger<IdempotencyMiddleware> _logger;
-    private readonly IdempotencyOptions _options;
+    private readonly RequestDelegate _next = next;
+    private readonly ILogger<IdempotencyMiddleware> _logger = logger;
+    private readonly IdempotencyOptions _options = options.Value;
 
-    public IdempotencyMiddleware(
-        RequestDelegate next,
-        ILogger<IdempotencyMiddleware> logger,
-        IOptions<IdempotencyOptions> options)
-    {
-        _next = next;
-        _logger = logger;
-        _options = options.Value;
-    }
-
+    /// <summary>
+    /// Invokes the middleware, applying idempotency logic based on the presence of an
+    /// </summary>
+    /// <param name="context"></param>
+    /// <param name="store"></param>
+    /// <param name="fingerprintProvider"></param>
+    /// <returns></returns>
     public async Task InvokeAsync(
         HttpContext context,
         IIdempotencyStore store,

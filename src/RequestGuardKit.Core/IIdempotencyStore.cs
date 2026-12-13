@@ -12,9 +12,10 @@ public interface IIdempotencyStore
     /// Atomically tries to acquire ownership of <paramref name="record"/>.
     /// </summary>
     /// <returns>
-    /// <see cref="AcquireResult.Acquired"/>        — key created; caller may proceed.<br/>
-    /// <see cref="AcquireResult.Completed"/>        — existing completed record returned via <paramref name="existing"/>.<br/>
-    /// <see cref="AcquireResult.Conflict"/>         — another request holds the key.<br/>
+    /// <see cref="AcquireResult.Acquired"/> — key created; caller may proceed.
+    /// <see cref="AcquireResult.Completed"/> — an existing completed record is returned
+    /// in the <c>Existing</c> tuple element.
+    /// <see cref="AcquireResult.Conflict"/> — another request holds the key.
     /// <see cref="AcquireResult.FingerprintMismatch"/> — key exists with a different fingerprint.
     /// </returns>
     Task<(AcquireResult Result, IdempotencyRecord? Existing)> TryAcquireAsync(

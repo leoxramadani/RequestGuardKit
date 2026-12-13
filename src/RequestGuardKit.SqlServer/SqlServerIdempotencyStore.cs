@@ -20,18 +20,18 @@ namespace RequestGuardKit.SqlServer;
 /// <c>docs/sql/create_idempotency_table.sql</c>).
 /// </para>
 /// </summary>
-public sealed class SqlServerIdempotencyStore : IIdempotencyStore
+public sealed class SqlServerIdempotencyStore(string connectionString) : IIdempotencyStore
 {
-    private readonly string _connectionString;
-
-    public SqlServerIdempotencyStore(string connectionString)
-    {
-        _connectionString = connectionString;
-    }
+    private readonly string _connectionString = connectionString;
 
     private SqlConnection Open() => new(_connectionString);
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Attempts to acquire an idempotency key for processing.
+    /// </summary>
+    /// <param name="record"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
     public async Task<(AcquireResult Result, IdempotencyRecord? Existing)> TryAcquireAsync(
         IdempotencyRecord record,
         CancellationToken cancellationToken = default)

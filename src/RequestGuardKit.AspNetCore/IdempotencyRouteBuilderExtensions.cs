@@ -24,7 +24,14 @@ public static class IdempotencyRouteBuilderExtensions
         builder.AddEndpointFilter<IdempotencyEndpointFilter>();
         return builder;
     }
-
+    /// <summary>
+    /// Adds idempotency handling to a minimal-API endpoint or endpoint group.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// app.MapGroup("/api/orders").RequireIdempotency();
+    /// </code>
+    /// </example>
     public static RouteGroupBuilder RequireIdempotency(this RouteGroupBuilder builder)
     {
         builder.AddEndpointFilter<IdempotencyEndpointFilter>();

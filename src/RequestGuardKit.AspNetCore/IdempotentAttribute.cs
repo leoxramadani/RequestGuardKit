@@ -31,7 +31,11 @@ public sealed class IdempotentAttribute : Attribute, IFilterFactory
     /// <inheritdoc/>
     public bool IsReusable => true;
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Creates an instance of <see cref="IdempotentResourceFilter"/> to handle the
+    /// </summary>
+    /// <param name="serviceProvider"></param>
+    /// <returns></returns>
     public IFilterMetadata CreateInstance(IServiceProvider serviceProvider)
         => new IdempotentResourceFilter(
             serviceProvider.GetRequiredService<IIdempotencyStore>(),
