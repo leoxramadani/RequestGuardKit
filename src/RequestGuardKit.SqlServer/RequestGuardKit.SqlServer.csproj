@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
     
     <PackageId>RequestGuardKit.SqlServer</PackageId>
-    <Version>0.3.0-preview.1</Version>
+    <Version>0.3.1-preview.1</Version>
     <Authors>Leotrim Ramadani</Authors>
     <Description>
       SQL Server storage provider for RequestGuardKit — durable idempotency for
@@ -17,7 +17,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>Added support for .NET 8, 9, and 10.</PackageReleaseNotes>
+    <PackageReleaseNotes>CI.yml changes for GitHub Actions and CodeQL fixes and code improvements.</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/leoxramadani/RequestGuardKit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

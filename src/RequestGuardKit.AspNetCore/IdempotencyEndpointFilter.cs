@@ -10,25 +10,23 @@ namespace RequestGuardKit.AspNetCore;
 /// specific endpoint, using the same semantics as <see cref="IdempotencyMiddleware"/>
 /// but scoped to individual route handlers.
 /// </summary>
-public sealed class IdempotencyEndpointFilter : IEndpointFilter
+public sealed class IdempotencyEndpointFilter(
+    IIdempotencyStore store,
+    IRequestFingerprintProvider fingerprint,
+    IOptions<IdempotencyOptions> options,
+    ILogger<IdempotencyEndpointFilter> logger) : IEndpointFilter
 {
-    private readonly IIdempotencyStore _store;
-    private readonly IRequestFingerprintProvider _fingerprint;
-    private readonly IOptions<IdempotencyOptions> _options;
-    private readonly ILogger<IdempotencyEndpointFilter> _logger;
+    private readonly IIdempotencyStore _store = store;
+    private readonly IRequestFingerprintProvider _fingerprint = fingerprint;
+    private readonly IOptions<IdempotencyOptions> _options = options;
+    private readonly ILogger<IdempotencyEndpointFilter> _logger = logger;
 
-    public IdempotencyEndpointFilter(
-        IIdempotencyStore store,
-        IRequestFingerprintProvider fingerprint,
-        IOptions<IdempotencyOptions> options,
-        ILogger<IdempotencyEndpointFilter> logger)
-    {
-        _store = store;
-        _fingerprint = fingerprint;
-        _options = options;
-        _logger = logger;
-    }
-
+    /// <summary>
+    /// Invokes the endpoint filter, applying idempotency logic based on the presence of an
+    /// </summary>
+    /// <param name="context"></param>
+    /// <param name="next"></param>
+    /// <returns></returns>
     public async ValueTask<object?> InvokeAsync(
         EndpointFilterInvocationContext context,
         EndpointFilterDelegate next)

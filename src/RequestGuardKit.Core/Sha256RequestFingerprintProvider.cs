@@ -9,6 +9,14 @@ namespace RequestGuardKit.Core;
 /// </summary>
 public sealed class Sha256RequestFingerprintProvider : IRequestFingerprintProvider
 {
+    /// <summary>
+    /// Computes a SHA-256 fingerprint of the request, using the HTTP method, path, and body.
+    /// </summary>
+    /// <param name="httpMethod"></param>
+    /// <param name="path"></param>
+    /// <param name="requestBody"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
     public async Task<string> ComputeAsync(
         string httpMethod,
         string path,

@@ -23,9 +23,9 @@ namespace RequestGuardKit.Redis;
 /// command (e.g., using a database unique constraint on the order ID).
 /// </para>
 /// </summary>
-public sealed class RedisIdempotencyStore : IIdempotencyStore
+public sealed class RedisIdempotencyStore(IConnectionMultiplexer multiplexer) : IIdempotencyStore
 {
-    private readonly IDatabase _db;
+    private readonly IDatabase _db = multiplexer.GetDatabase();
     private const string KeyPrefix = "rgk:idempotency:";
 
     // Lua: compare-and-delete — only delete if lock token matches
@@ -50,11 +50,6 @@ public sealed class RedisIdempotencyStore : IIdempotencyStore
     end
     return 0
     """;
-
-    public RedisIdempotencyStore(IConnectionMultiplexer multiplexer)
-    {
-        _db = multiplexer.GetDatabase();
-    }
 
     private static string BuildKey(string key) => $"{KeyPrefix}{key}";
 

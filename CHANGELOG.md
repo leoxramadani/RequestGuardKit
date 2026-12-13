@@ -6,6 +6,13 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+
+## [0.3.1-preview.1] – 2026-12-13
+
+## Fixed
+- CI.yml changes for GitHub Actions and CodeQL fixes and code improvements.
+
+
 ## [0.3.0-preview.1] – 2026-12-12
 
 ###  Added
