@@ -37,4 +37,10 @@ public sealed class IdempotencyRecord
     /// (compare-and-delete semantics). Set by the storage provider.
     /// </summary>
     public string? LockToken { get; init; }
+
+    /// <summary>
+    /// When the processing lock expires (UTC). If the owner crashes before
+    /// completing, another caller may take over the key after this time.
+    /// </summary>
+    public DateTimeOffset? LockExpiresAt { get; set; }
 }

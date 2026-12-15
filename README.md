@@ -34,8 +34,9 @@ Content-Type: application/json
 ## Features (v0.1)
 
 - `Idempotency-Key` HTTP header support
-- Global middleware (`UseIdempotency()`), `[Idempotent]` controller/action attribute, **and** Minimal API endpoint filter (`.RequireIdempotency()`)
-- Request fingerprinting (SHA-256) to block key reuse with different payloads
+- Unified `IdempotencyMiddleware` (`UseIdempotency()`) supporting global mode (`ApplyGlobally = true`) or opt-in endpoint metadata (`[Idempotent]` and `.RequireIdempotency()`)
+- Per-user/tenant key scoping (`IIdempotencyScopeProvider`) and response header allowlist (`AllowedResponseHeaders`)
+- Request fingerprinting (SHA-256 over method, path, query string, and body) to block key reuse with different payloads
 - **Redis** storage provider (atomic `SET NX` + Lua compare-and-swap)
 - **SQL Server** storage provider (unique index + Dapper)
 - **In-memory** provider (unit testing / single-instance dev)

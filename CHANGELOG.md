@@ -6,6 +6,31 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.3.2-preview.1] – 2026-12-15
+
+### Added
+- Key scoping via `IIdempotencyScopeProvider` (`DefaultIdempotencyScopeProvider` scopes by authenticated user ID) to prevent cross-user response leaks
+- Response header allowlist (`IdempotencyOptions.AllowedResponseHeaders`) so sensitive headers like `Set-Cookie` are never replayed
+- `LockTimeout` (`IdempotencyOptions.LockTimeout`, default 30s) and `LockExpiresAt` for crash-recovery key takeover across InMemory, Redis, and SQL Server stores
+- `RequireKey`, `MaxKeyLength` (400 Bad Request on missing or >500 char keys), `NormalizeKeys`, `ApplyGlobally`, `ShouldCache`, and `MaxResponseBodyBytes` options
+- `IdempotencyExecutor` unifying middleware, `[Idempotent]`, and `.RequireIdempotency()` via endpoint metadata
+- `Retry-After` header on `409 Conflict` responses and RFC 7807 `ProblemDetails` for all error responses (`400`, `409`, `422`)
+- `ConfigurationOptions` overload and configurable `keyPrefix` for `AddIdempotencyRedis()` (`TryAddSingleton<IConnectionMultiplexer>`)
+- Configurable `schemaName`/`tableName` and `DeleteExpiredAsync` for `SqlServerIdempotencyStore` and `SqlServerIdempotencyMigrator`
+- `TimeProvider` support for testability across stores and executor
+
+### Changed
+- **Breaking**: `IRequestFingerprintProvider.ComputeAsync` now takes `RequestFingerprintContext` (including `QueryString`)
+- `[Idempotent]` and `.RequireIdempotency()` now attach endpoint metadata handled by `IdempotencyMiddleware` (removed `IdempotencyEndpointFilter` and `IdempotentResourceFilter`)
+- `AddIdempotency()` now uses `AddOptions<IdempotencyOptions>().Configure(...).Validate(...).ValidateOnStart()`
+- `WaitAndRetry` now re-acquires the key if the previous owner released it
+- `CompleteAsync` failures are logged without failing the HTTP response; 5xx responses release the key by default
+
+### Removed
+- Unused `IdempotencyKeyState.Failed` enum value
+- `IdempotencyEndpointFilter` (replaced by metadata + `IdempotencyMiddleware`)
+
+
 
 ## [0.3.1-preview.1] – 2026-12-13
 

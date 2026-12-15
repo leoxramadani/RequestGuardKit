@@ -13,11 +13,5 @@ public enum IdempotencyKeyState
     /// <summary>
     /// Processing has completed and the response has been stored.
     /// </summary>
-    Completed,
-
-    /// <summary>
-    /// Processing failed before a response could be stored.
-    /// The key has been released and the request may be retried.
-    /// </summary>
-    Failed
+    Completed
 }

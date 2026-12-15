@@ -10,23 +10,15 @@ namespace RequestGuardKit.Redis;
 /// Uses <c>SET key value NX EX ttl</c> for atomic key acquisition and Lua scripts
 /// for guarded state transitions (compare-and-swap semantics).
 /// </para>
-/// <para>
-/// <b>Atomicity guarantee:</b> At most one concurrent caller will receive
-/// <see cref="AcquireResult.Acquired"/> for a given key, even under heavy
-/// concurrency, because the initial <c>SET NX</c> is atomic in Redis.
-/// </para>
-/// <para>
-/// <b>Crash-safety limitation:</b> If the application crashes after acquiring
-/// the key but before calling <see cref="CompleteAsync"/>, the key will expire
-/// after the configured TTL and the client may retry successfully.  An
-/// idempotent business operation is still recommended for the underlying
-/// command (e.g., using a database unique constraint on the order ID).
-/// </para>
 /// </summary>
-public sealed class RedisIdempotencyStore(IConnectionMultiplexer multiplexer) : IIdempotencyStore
+public sealed class RedisIdempotencyStore(
+    IConnectionMultiplexer multiplexer,
+    string keyPrefix = "rgk:idempotency:",
+    TimeProvider? timeProvider = null) : IIdempotencyStore
 {
     private readonly IDatabase _db = multiplexer.GetDatabase();
-    private const string KeyPrefix = "rgk:idempotency:";
+    private readonly string _keyPrefix = keyPrefix;
+    private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
 
     // Lua: compare-and-delete — only delete if lock token matches
     private const string ReleaseScript = """
@@ -51,7 +43,19 @@ public sealed class RedisIdempotencyStore(IConnectionMultiplexer multiplexer) : 
     return 0
     """;
 
-    private static string BuildKey(string key) => $"{KeyPrefix}{key}";
+    // Lua: compare-and-takeover — only overwrite if lock token still matches the timed-out owner
+    private const string TakeoverScript = """
+    local existing = redis.call("GET", KEYS[1])
+    if not existing then return 0 end
+    local record = cjson.decode(existing)
+    if record.lockToken == ARGV[1] then
+        redis.call("SET", KEYS[1], ARGV[2], "PX", ARGV[3])
+        return 1
+    end
+    return 0
+    """;
+
+    private string BuildKey(string key) => $"{_keyPrefix}{key}";
 
     /// <inheritdoc/>
     public async Task<(AcquireResult Result, IdempotencyRecord? Existing)> TryAcquireAsync(
@@ -59,7 +63,8 @@ public sealed class RedisIdempotencyStore(IConnectionMultiplexer multiplexer) : 
         CancellationToken cancellationToken = default)
     {
         var redisKey = BuildKey(record.Key);
-        var ttl = record.ExpiresAt - DateTimeOffset.UtcNow;
+        var now = _timeProvider.GetUtcNow();
+        var ttl = record.ExpiresAt - now;
         if (ttl <= TimeSpan.Zero) ttl = TimeSpan.FromHours(24);
 
         var json = JsonSerializer.Serialize(record, RedisSerializerContext.Default.IdempotencyRecord);
@@ -92,9 +97,23 @@ public sealed class RedisIdempotencyStore(IConnectionMultiplexer multiplexer) : 
                 StringComparison.OrdinalIgnoreCase))
             return (AcquireResult.FingerprintMismatch, existing);
 
-        return existing.State == IdempotencyKeyState.Completed
-            ? (AcquireResult.Completed, existing)
-            : (AcquireResult.Conflict, existing);
+        if (existing.State == IdempotencyKeyState.Completed)
+            return (AcquireResult.Completed, existing);
+
+        // Processing: check if lock has timed out (crash recovery)
+        if (existing.LockExpiresAt.HasValue && existing.LockExpiresAt.Value <= now)
+        {
+            var ttlMs = (long)Math.Max(1, ttl.TotalMilliseconds);
+            var tookOver = (int)await _db.ScriptEvaluateAsync(
+                TakeoverScript,
+                [redisKey],
+                [existing.LockToken ?? string.Empty, json, ttlMs]);
+
+            if (tookOver == 1)
+                return (AcquireResult.Acquired, null);
+        }
+
+        return (AcquireResult.Conflict, existing);
     }
 
     /// <inheritdoc/>

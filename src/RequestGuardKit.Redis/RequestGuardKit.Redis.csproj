@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
 
     <PackageId>RequestGuardKit.Redis</PackageId>
-    <Version>0.3.1-preview.1</Version>
+    <Version>0.3.2-preview.1</Version>
     <Authors>Leotrim Ramadani</Authors>
     <Description>
       Redis storage provider for RequestGuardKit — distributed, atomic idempotency
@@ -17,7 +17,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>CI.yml changes for GitHub Actions and CodeQL fixes and code improvements..</PackageReleaseNotes>
+    <PackageReleaseNotes>Security measurements and reliability implemented</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/leoxramadani/RequestGuardKit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
