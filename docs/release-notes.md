@@ -28,9 +28,10 @@ This document tracks the release notes for each of the four **RequestGuardKit** 
 - Designed a custom IT-style logo (`assets/logo.svg` and `assets/icon.png`) featuring a geometric shield guarding JSON `{ }` braces—no text or acronyms—and wired `<PackageIcon>` into all four `.csproj` files.
 - Added the `[Idempotent]` attribute (`IdempotentAttribute` + `IdempotentResourceFilter`) in `RequestGuardKit.AspNetCore` for opt-in idempotency on MVC controllers and individual actions without global middleware.
 
----
-
-## Per-Package Release Notes
+### 6. Pre-Release Hardening & Unification (Unreleased)
+- **Security**: Added `IIdempotencyScopeProvider` for per-user/tenant key isolation, `AllowedResponseHeaders` allowlist (blocking `Set-Cookie` replay), and query-string-aware fingerprinting (`RequestFingerprintContext`).
+- **Unified Pipeline**: Replaced the duplicated middleware, resource filter, and endpoint filter with metadata-only `[Idempotent]` / `.RequireIdempotency()`, `IdempotencyMiddleware`, and `IdempotencyExecutor`.
+- **Reliability**: Added `LockTimeout` crash-recovery takeover, expiry enforcement in InMemory and SQL Server, `ShouldCache` (releasing on 5xx by default), `MaxResponseBodyBytes`, `ProblemDetails` responses, `Retry-After` on 409s, and `TimeProvider` support.
 
 ### `RequestGuardKit.Core`
 - **0.1.0-preview.1**

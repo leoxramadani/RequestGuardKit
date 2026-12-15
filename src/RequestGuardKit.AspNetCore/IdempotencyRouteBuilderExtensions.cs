@@ -1,40 +1,24 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace RequestGuardKit.AspNetCore;
 
 /// <summary>
-/// Extension methods for attaching <see cref="IdempotencyEndpointFilter"/> to
-/// route builder conventions.
+/// Extension methods for attaching <see cref="IdempotentAttribute"/> metadata
+/// to minimal-API endpoints and route groups.
 /// </summary>
 public static class IdempotencyRouteBuilderExtensions
 {
     /// <summary>
-    /// Adds idempotency handling to a minimal-API endpoint or endpoint group.
+    /// Marks a minimal-API endpoint as idempotent.
     /// </summary>
-    /// <example>
-    /// <code>
-    /// app.MapPost("/api/orders", CreateOrder).RequireIdempotency();
-    /// </code>
-    /// </example>
     public static RouteHandlerBuilder RequireIdempotency(this RouteHandlerBuilder builder)
-    {
-        builder.AddEndpointFilter<IdempotencyEndpointFilter>();
-        return builder;
-    }
+        => builder.WithMetadata(new IdempotentAttribute());
+
     /// <summary>
-    /// Adds idempotency handling to a minimal-API endpoint or endpoint group.
+    /// Marks all endpoints in a minimal-API route group as idempotent.
     /// </summary>
-    /// <example>
-    /// <code>
-    /// app.MapGroup("/api/orders").RequireIdempotency();
-    /// </code>
-    /// </example>
     public static RouteGroupBuilder RequireIdempotency(this RouteGroupBuilder builder)
-    {
-        builder.AddEndpointFilter<IdempotencyEndpointFilter>();
-        return builder;
-    }
+        => builder.WithMetadata(new IdempotentAttribute());
 }

@@ -49,6 +49,71 @@ public sealed class IdempotencyOptions
     /// different request fingerprint. Defaults to 422.
     /// </summary>
     public int FingerprintMismatchStatusCode { get; set; } = 422;
+
+    /// <summary>
+    /// How long a processing lock is held before another caller can take over
+    /// the key (e.g. if the original owner crashed). Defaults to 30 seconds.
+    /// </summary>
+    public TimeSpan LockTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// When <c>true</c>, requests to guarded endpoints without the idempotency
+    /// header are rejected with HTTP 400. Defaults to <c>false</c>.
+    /// </summary>
+    public bool RequireKey { get; set; }
+
+    /// <summary>
+    /// Maximum allowed length for an idempotency key. Keys exceeding this length
+    /// are rejected with HTTP 400. Defaults to 500.
+    /// </summary>
+    public int MaxKeyLength { get; set; } = 500;
+
+    /// <summary>
+    /// When <c>true</c>, idempotency keys are normalized to lowercase before
+    /// scoping and storage, avoiding case-sensitivity differences between
+    /// providers (e.g. SQL Server default CI collation vs Redis CS keys).
+    /// Defaults to <c>false</c>.
+    /// </summary>
+    public bool NormalizeKeys { get; set; }
+
+    /// <summary>
+    /// When <c>true</c>, <c>IdempotencyMiddleware</c> applies to all interceptable
+    /// requests (POST, PUT, PATCH) even without <c>[Idempotent]</c> or
+    /// <c>.RequireIdempotency()</c>. When <c>false</c>, only endpoints with
+    /// idempotency metadata are guarded. Defaults to <c>true</c>.
+    /// </summary>
+    public bool ApplyGlobally { get; set; } = true;
+
+    /// <summary>
+    /// Response headers allowed to be cached and replayed.
+    /// Headers not in this allowlist (such as <c>Set-Cookie</c>) are never replayed.
+    /// </summary>
+    public HashSet<string> AllowedResponseHeaders { get; set; } = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Content-Type",
+        "Content-Language",
+        "Content-Disposition",
+        "Location",
+        "ETag",
+        "Last-Modified",
+        "Cache-Control",
+        "Expires",
+        "Vary"
+    };
+
+    /// <summary>
+    /// Determines whether a response with the given HTTP status code should be
+    /// cached. If <c>false</c>, the key is released so the client can retry.
+    /// Defaults to caching all non-5xx responses (<c>statusCode &lt; 500</c>).
+    /// </summary>
+    public Func<int, bool> ShouldCache { get; set; } = static statusCode => statusCode < 500;
+
+    /// <summary>
+    /// Maximum response body size in bytes that will be buffered and cached.
+    /// Responses larger than this limit are streamed/sent without caching and
+    /// the key is released. Defaults to 10 MB.
+    /// </summary>
+    public long MaxResponseBodyBytes { get; set; } = 10 * 1024 * 1024;
 }
 
 /// <summary>Specifies how the middleware behaves on concurrent duplicate requests.</summary>

@@ -3,43 +3,48 @@ using Microsoft.Data.SqlClient;
 namespace RequestGuardKit.SqlServer;
 
 /// <summary>
-/// Creates the <c>IdempotencyRecords</c> table if it does not already exist.
+/// Creates the idempotency table if it does not already exist.
 /// Call once at application startup, or manage the schema with your own
-/// migration tooling using the script in <c>docs/sql/create_idempotency_table.sql</c>.
+/// migration tooling.
 /// </summary>
 public static class SqlServerIdempotencyMigrator
 {
-    private const string CreateTableSql = """
-        IF NOT EXISTS (
-            SELECT 1 FROM sys.tables WHERE name = 'IdempotencyRecords'
-        )
-        BEGIN
-            CREATE TABLE IdempotencyRecords (
-                Id               BIGINT          NOT NULL IDENTITY PRIMARY KEY,
-                IdempotencyKey   NVARCHAR(500)   NOT NULL,
-                Fingerprint      NVARCHAR(64)    NOT NULL,
-                State            NVARCHAR(20)    NOT NULL DEFAULT 'Processing',
-                LockToken        NVARCHAR(64)    NULL,
-                ResponseJson     NVARCHAR(MAX)   NULL,
-                CreatedAt        DATETIMEOFFSET  NOT NULL DEFAULT SYSDATETIMEOFFSET(),
-                ExpiresAt        DATETIMEOFFSET  NOT NULL,
-                CONSTRAINT UQ_IdempotencyRecords_Key UNIQUE (IdempotencyKey)
-            );
-
-            CREATE INDEX IX_IdempotencyRecords_ExpiresAt
-                ON IdempotencyRecords (ExpiresAt);
-        END
-        """;
-
     /// <summary>Ensures the schema exists in the target database.</summary>
     public static async Task EnsureSchemaAsync(
         string connectionString,
+        string schemaName = "dbo",
+        string tableName = "IdempotencyRecords",
         CancellationToken cancellationToken = default)
     {
+        var createTableSql = $"""
+            IF NOT EXISTS (
+                SELECT 1 FROM sys.tables t
+                INNER JOIN sys.schemas s ON t.schema_id = s.schema_id
+                WHERE s.name = '{schemaName}' AND t.name = '{tableName}'
+            )
+            BEGIN
+                CREATE TABLE [{schemaName}].[{tableName}] (
+                    Id               BIGINT          NOT NULL IDENTITY PRIMARY KEY,
+                    IdempotencyKey   NVARCHAR(500)   NOT NULL,
+                    Fingerprint      NVARCHAR(64)    NOT NULL,
+                    State            NVARCHAR(20)    NOT NULL DEFAULT 'Processing',
+                    LockToken        NVARCHAR(64)    NULL,
+                    LockExpiresAt    DATETIMEOFFSET  NULL,
+                    ResponseJson     NVARCHAR(MAX)   NULL,
+                    CreatedAt        DATETIMEOFFSET  NOT NULL DEFAULT SYSDATETIMEOFFSET(),
+                    ExpiresAt        DATETIMEOFFSET  NOT NULL,
+                    CONSTRAINT [UQ_{tableName}_Key] UNIQUE (IdempotencyKey)
+                );
+
+                CREATE INDEX [IX_{tableName}_ExpiresAt]
+                    ON [{schemaName}].[{tableName}] (ExpiresAt);
+            END
+            """;
+
         using var conn = new SqlConnection(connectionString);
         await conn.OpenAsync(cancellationToken);
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = CreateTableSql;
+        cmd.CommandText = createTableSql;
         await cmd.ExecuteNonQueryAsync(cancellationToken);
     }
 }
