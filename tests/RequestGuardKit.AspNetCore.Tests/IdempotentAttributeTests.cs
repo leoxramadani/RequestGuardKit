@@ -31,12 +31,12 @@ public sealed class IdempotentAttributeTests : IAsyncLifetime
                 {
                     services.AddControllers()
                         .AddApplicationPart(typeof(TestOrdersController).Assembly);
-                    services.AddIdempotency();
+                    services.AddIdempotency(o => o.ApplyGlobally = false);
                 });
                 webBuilder.Configure(app =>
                 {
                     app.UseRouting();
-                    // Deliberately NOT calling app.UseIdempotency() — opt-in via [Idempotent] only
+                    app.UseIdempotency();
                     app.UseEndpoints(endpoints => endpoints.MapControllers());
                 });
             })

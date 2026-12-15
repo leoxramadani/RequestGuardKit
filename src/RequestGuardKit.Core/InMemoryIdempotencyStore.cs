@@ -11,15 +11,22 @@ namespace RequestGuardKit.Core;
 /// application instances.
 /// </para>
 /// </summary>
-public sealed class InMemoryIdempotencyStore : IIdempotencyStore
+public sealed class InMemoryIdempotencyStore(TimeProvider? timeProvider = null) : IIdempotencyStore
 {
-    // The lock object is SemaphoreSlim per key to avoid holding a global lock
-    // during the await.  We keep a separate dictionary for the slim locks.
+    private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
     private readonly ConcurrentDictionary<string, IdempotencyRecord> _records = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
 
     private SemaphoreSlim GetLock(string key)
         => _locks.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+
+    private void TryCleanupLock(string key, SemaphoreSlim slim)
+    {
+        // Only remove if no other waiter is queued (CurrentCount == 0 while we hold it,
+        // or we can remove before releasing if we are the only holder).
+        if (!_records.ContainsKey(key))
+            _locks.TryRemove(new KeyValuePair<string, SemaphoreSlim>(key, slim));
+    }
 
     /// <inheritdoc/>
     public async Task<(AcquireResult Result, IdempotencyRecord? Existing)> TryAcquireAsync(
@@ -30,19 +37,37 @@ public sealed class InMemoryIdempotencyStore : IIdempotencyStore
         await slim.WaitAsync(cancellationToken);
         try
         {
+            var now = _timeProvider.GetUtcNow();
+
             if (_records.TryGetValue(record.Key, out var existing))
             {
-                // Fingerprint guard – same key, different payload
-                if (!string.Equals(existing.Fingerprint, record.Fingerprint,
-                        StringComparison.OrdinalIgnoreCase))
-                    return (AcquireResult.FingerprintMismatch, existing);
+                // Expired record: remove and allow re-acquisition
+                if (existing.ExpiresAt <= now)
+                {
+                    _records.TryRemove(record.Key, out _);
+                }
+                else
+                {
+                    // Fingerprint guard – same key, different payload
+                    if (!string.Equals(existing.Fingerprint, record.Fingerprint,
+                            StringComparison.OrdinalIgnoreCase))
+                        return (AcquireResult.FingerprintMismatch, Clone(existing));
 
-                return existing.State == IdempotencyKeyState.Completed
-                    ? (AcquireResult.Completed, existing)
-                    : (AcquireResult.Conflict, existing);
+                    if (existing.State == IdempotencyKeyState.Completed)
+                        return (AcquireResult.Completed, Clone(existing));
+
+                    // Processing: check if lock has timed out (crash recovery)
+                    if (existing.LockExpiresAt.HasValue && existing.LockExpiresAt.Value <= now)
+                    {
+                        _records[record.Key] = record;
+                        return (AcquireResult.Acquired, null);
+                    }
+
+                    return (AcquireResult.Conflict, Clone(existing));
+                }
             }
 
-            // Key is new – create it
+            // Key is new (or expired) – create it
             _records[record.Key] = record;
             return (AcquireResult.Acquired, null);
         }
@@ -89,8 +114,8 @@ public sealed class InMemoryIdempotencyStore : IIdempotencyStore
             if (_records.TryGetValue(key, out var record) &&
                 record.LockToken == lockToken)
             {
-                // Remove the record so the client can retry with the same key
                 _records.TryRemove(key, out _);
+                TryCleanupLock(key, slim);
             }
         }
         finally
@@ -104,8 +129,16 @@ public sealed class InMemoryIdempotencyStore : IIdempotencyStore
         string key,
         CancellationToken cancellationToken = default)
     {
-        _records.TryGetValue(key, out var record);
-        return Task.FromResult(record);
+        if (!_records.TryGetValue(key, out var record))
+            return Task.FromResult<IdempotencyRecord?>(null);
+
+        if (record.ExpiresAt <= _timeProvider.GetUtcNow())
+        {
+            _records.TryRemove(key, out _);
+            return Task.FromResult<IdempotencyRecord?>(null);
+        }
+
+        return Task.FromResult<IdempotencyRecord?>(Clone(record));
     }
 
     /// <summary>Removes all records. Useful in test tear-down.</summary>
@@ -114,4 +147,23 @@ public sealed class InMemoryIdempotencyStore : IIdempotencyStore
         _records.Clear();
         _locks.Clear();
     }
+
+    private static IdempotencyRecord Clone(IdempotencyRecord source) => new()
+    {
+        Key = source.Key,
+        Fingerprint = source.Fingerprint,
+        State = source.State,
+        Response = source.Response is null
+            ? null
+            : new CachedResponse
+            {
+                StatusCode = source.Response.StatusCode,
+                Headers = new Dictionary<string, string>(source.Response.Headers, StringComparer.OrdinalIgnoreCase),
+                Body = source.Response.Body.ToArray()
+            },
+        CreatedAt = source.CreatedAt,
+        ExpiresAt = source.ExpiresAt,
+        LockToken = source.LockToken,
+        LockExpiresAt = source.LockExpiresAt
+    };
 }

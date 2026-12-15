@@ -13,21 +13,18 @@ public static class SqlServerIdempotencyExtensions
     /// Replaces the default <see cref="IIdempotencyStore"/> registration with
     /// <see cref="SqlServerIdempotencyStore"/>.
     /// </summary>
-    /// <param name="services">The DI service collection.</param>
-    /// <param name="connectionString">A SQL Server ADO.NET connection string.</param>
-    /// <example>
-    /// <code>
-    /// builder.Services
-    ///     .AddIdempotency()
-    ///     .AddIdempotencySqlServer(builder.Configuration.GetConnectionString("SqlServer")!);
-    /// </code>
-    /// </example>
     public static IServiceCollection AddIdempotencySqlServer(
         this IServiceCollection services,
-        string connectionString)
+        string connectionString,
+        string schemaName = "dbo",
+        string tableName = "IdempotencyRecords")
     {
-        services.Replace(ServiceDescriptor.Singleton<IIdempotencyStore>(
-            _ => new SqlServerIdempotencyStore(connectionString)));
+        services.Replace(ServiceDescriptor.Singleton<IIdempotencyStore>(sp =>
+            new SqlServerIdempotencyStore(
+                connectionString,
+                schemaName,
+                tableName,
+                sp.GetService<TimeProvider>())));
 
         return services;
     }

@@ -6,7 +6,7 @@
 RequestGuardKit/
 ├── src/
 │   ├── RequestGuardKit.Core/           ← Zero external deps; interfaces & models
-│   ├── RequestGuardKit.AspNetCore/     ← Middleware + [Idempotent] attribute + endpoint filter + DI wiring
+│   ├── RequestGuardKit.AspNetCore/     ← Middleware + IdempotencyExecutor + [Idempotent] metadata + DI wiring
 │   ├── RequestGuardKit.Redis/          ← StackExchange.Redis storage provider
 │   └── RequestGuardKit.SqlServer/      ← Microsoft.Data.SqlClient + Dapper provider
 ├── tests/

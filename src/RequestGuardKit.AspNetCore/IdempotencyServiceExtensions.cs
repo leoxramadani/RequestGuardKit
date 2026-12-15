@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
 using RequestGuardKit.Core;
 
 namespace RequestGuardKit.AspNetCore;
@@ -17,28 +15,27 @@ public static class IdempotencyServiceExtensions
     /// Call <c>AddIdempotencyRedis</c> or <c>AddIdempotencySqlServer</c> afterwards
     /// to replace the in-memory store with a production-grade provider.
     /// </summary>
-    /// <example>
-    /// <code>
-    /// builder.Services.AddIdempotency(options =>
-    /// {
-    ///     options.HeaderName       = "Idempotency-Key";
-    ///     options.DefaultExpiration = TimeSpan.FromHours(24);
-    ///     options.OnConflict       = ConflictBehavior.WaitAndRetry;
-    /// });
-    /// </code>
-    /// </example>
     public static IServiceCollection AddIdempotency(
         this IServiceCollection services,
         Action<IdempotencyOptions>? configure = null)
     {
+        var optionsBuilder = services.AddOptions<IdempotencyOptions>();
         if (configure is not null)
-            services.Configure(configure);
-        else
-            services.TryAddSingleton(Options.Create(new IdempotencyOptions()));
+            optionsBuilder.Configure(configure);
 
-        // Default implementations (can be overridden by provider packages)
+        optionsBuilder
+            .Validate(o => !string.IsNullOrWhiteSpace(o.HeaderName), "HeaderName must not be empty.")
+            .Validate(o => o.DefaultExpiration > TimeSpan.Zero, "DefaultExpiration must be positive.")
+            .Validate(o => o.LockTimeout > TimeSpan.Zero, "LockTimeout must be positive.")
+            .Validate(o => o.MaxKeyLength > 0, "MaxKeyLength must be positive.")
+            .Validate(o => o.MaxResponseBodyBytes > 0, "MaxResponseBodyBytes must be positive.")
+            .ValidateOnStart();
+
+        services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IRequestFingerprintProvider, Sha256RequestFingerprintProvider>();
+        services.TryAddSingleton<IIdempotencyScopeProvider, DefaultIdempotencyScopeProvider>();
         services.TryAddSingleton<IIdempotencyStore, InMemoryIdempotencyStore>();
+        services.TryAddSingleton<IdempotencyExecutor>();
 
         return services;
     }

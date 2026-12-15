@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using FluentAssertions;
 using RequestGuardKit.Core;
 
@@ -13,10 +11,20 @@ public sealed class FingerprintProviderTests
     public async Task Same_inputs_produce_same_fingerprint()
     {
         var body = new MemoryStream("hello"u8.ToArray());
-        var fp1 = await _provider.ComputeAsync("POST", "/api/orders", body);
+        var fp1 = await _provider.ComputeAsync(new RequestFingerprintContext
+        {
+            Method = "POST",
+            Path = "/api/orders",
+            Body = body
+        });
 
         body.Position = 0;
-        var fp2 = await _provider.ComputeAsync("POST", "/api/orders", body);
+        var fp2 = await _provider.ComputeAsync(new RequestFingerprintContext
+        {
+            Method = "POST",
+            Path = "/api/orders",
+            Body = body
+        });
 
         fp1.Should().Be(fp2);
     }
@@ -27,8 +35,18 @@ public sealed class FingerprintProviderTests
         var body1 = new MemoryStream("body-a"u8.ToArray());
         var body2 = new MemoryStream("body-b"u8.ToArray());
 
-        var fp1 = await _provider.ComputeAsync("POST", "/api/orders", body1);
-        var fp2 = await _provider.ComputeAsync("POST", "/api/orders", body2);
+        var fp1 = await _provider.ComputeAsync(new RequestFingerprintContext
+        {
+            Method = "POST",
+            Path = "/api/orders",
+            Body = body1
+        });
+        var fp2 = await _provider.ComputeAsync(new RequestFingerprintContext
+        {
+            Method = "POST",
+            Path = "/api/orders",
+            Body = body2
+        });
 
         fp1.Should().NotBe(fp2);
     }
@@ -39,8 +57,42 @@ public sealed class FingerprintProviderTests
         var body1 = new MemoryStream("same"u8.ToArray());
         var body2 = new MemoryStream("same"u8.ToArray());
 
-        var fp1 = await _provider.ComputeAsync("POST", "/api/orders", body1);
-        var fp2 = await _provider.ComputeAsync("PUT", "/api/orders", body2);
+        var fp1 = await _provider.ComputeAsync(new RequestFingerprintContext
+        {
+            Method = "POST",
+            Path = "/api/orders",
+            Body = body1
+        });
+        var fp2 = await _provider.ComputeAsync(new RequestFingerprintContext
+        {
+            Method = "PUT",
+            Path = "/api/orders",
+            Body = body2
+        });
+
+        fp1.Should().NotBe(fp2);
+    }
+
+    [Fact]
+    public async Task Different_query_string_produces_different_fingerprint()
+    {
+        var body1 = new MemoryStream("same"u8.ToArray());
+        var body2 = new MemoryStream("same"u8.ToArray());
+
+        var fp1 = await _provider.ComputeAsync(new RequestFingerprintContext
+        {
+            Method = "POST",
+            Path = "/api/orders",
+            QueryString = "?dryRun=true",
+            Body = body1
+        });
+        var fp2 = await _provider.ComputeAsync(new RequestFingerprintContext
+        {
+            Method = "POST",
+            Path = "/api/orders",
+            QueryString = "?dryRun=false",
+            Body = body2
+        });
 
         fp1.Should().NotBe(fp2);
     }
@@ -49,7 +101,12 @@ public sealed class FingerprintProviderTests
     public async Task Fingerprint_is_lowercase_hex_string()
     {
         var body = new MemoryStream([]);
-        var fp = await _provider.ComputeAsync("POST", "/", body);
+        var fp = await _provider.ComputeAsync(new RequestFingerprintContext
+        {
+            Method = "POST",
+            Path = "/",
+            Body = body
+        });
 
         fp.Should().MatchRegex("^[0-9a-f]{64}$");
     }
