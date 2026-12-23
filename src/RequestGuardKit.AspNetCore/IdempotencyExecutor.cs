@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -34,10 +35,21 @@ public sealed class IdempotencyExecutor(
             return;
         }
 
+        var endpointMetadata = context.GetEndpoint()?.Metadata.GetMetadata<IdempotentAttribute>();
+        var requireKey = endpointMetadata is { HasRequireKeyOverride: true }
+            ? endpointMetadata.RequireKey
+            : _options.RequireKey;
+        var expiration = endpointMetadata is { ExpirationSeconds: > 0 }
+            ? TimeSpan.FromSeconds(endpointMetadata.ExpirationSeconds)
+            : _options.DefaultExpiration;
+        var onStoreFailure = endpointMetadata is { HasOnStoreFailureOverride: true }
+            ? endpointMetadata.OnStoreFailure
+            : _options.OnStoreFailure;
+
         if (!context.Request.Headers.TryGetValue(_options.HeaderName, out var keyValues)
             || string.IsNullOrWhiteSpace(keyValues))
         {
-            if (_options.RequireKey)
+            if (requireKey)
             {
                 await WriteProblemAsync(
                     context,
@@ -89,23 +101,69 @@ public sealed class IdempotencyExecutor(
             Fingerprint = fingerprint,
             LockToken = lockToken,
             CreatedAt = now,
-            ExpiresAt = now.Add(_options.DefaultExpiration),
+            ExpiresAt = now.Add(expiration),
             LockExpiresAt = now.Add(_options.LockTimeout)
         };
 
-        var (result, existing) = await store.TryAcquireAsync(record, context.RequestAborted);
+        using var activity = IdempotencyDiagnostics.ActivitySource.StartActivity("Idempotency.Execute");
+        activity?.SetTag("idempotency.key", scopedKey);
+
+        AcquireResult result;
+        IdempotencyRecord? existing;
+        try
+        {
+            (result, existing) = await store.TryAcquireAsync(record, context.RequestAborted);
+        }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            IdempotencyDiagnostics.StoreErrors.Add(1);
+            activity?.SetTag("idempotency.outcome", "store_error");
+            activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
+
+            if (onStoreFailure == FailureBehavior.FailOpen)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Idempotency store failed for key {Key}; failing open and executing request without idempotency.",
+                    scopedKey);
+                await next(context);
+                return;
+            }
+
+            _logger.LogError(
+                ex,
+                "Idempotency store failed for key {Key}; failing closed with status {StatusCode}.",
+                scopedKey,
+                _options.StoreFailureStatusCode);
+            await WriteProblemAsync(
+                context,
+                _options.StoreFailureStatusCode,
+                "Idempotency store unavailable",
+                "The idempotency store is currently unavailable.");
+            return;
+        }
 
         switch (result)
         {
             case AcquireResult.Acquired:
+                IdempotencyDiagnostics.Misses.Add(1);
+                activity?.SetTag("idempotency.outcome", "acquired");
                 await HandleAcquiredAsync(context, next, store, scopedKey, lockToken);
                 break;
 
             case AcquireResult.Completed:
+                IdempotencyDiagnostics.Hits.Add(1);
+                activity?.SetTag("idempotency.outcome", "replayed");
                 await ReplayResponseAsync(context, existing!.Response!);
                 break;
 
             case AcquireResult.FingerprintMismatch:
+                IdempotencyDiagnostics.FingerprintMismatches.Add(1);
+                activity?.SetTag("idempotency.outcome", "fingerprint_mismatch");
                 _logger.LogWarning(
                     "Idempotency key {Key} reused with a different payload (fingerprint mismatch).", scopedKey);
                 await WriteProblemAsync(
@@ -116,6 +174,8 @@ public sealed class IdempotencyExecutor(
                 break;
 
             case AcquireResult.Conflict:
+                IdempotencyDiagnostics.Conflicts.Add(1);
+                activity?.SetTag("idempotency.outcome", "conflict");
                 await HandleConflictAsync(context, next, store, scopedKey, record);
                 break;
         }

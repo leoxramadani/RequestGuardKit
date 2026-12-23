@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
 
     <PackageId>RequestGuardKit.Redis</PackageId>
-    <Version>0.3.2-preview.1</Version>
+    <Version>0.4.0-preview.1</Version>
     <Authors>Leotrim Ramadani</Authors>
     <Description>
       Redis storage provider for RequestGuardKit — distributed, atomic idempotency
@@ -17,7 +17,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageReleaseNotes>Security measurements and reliability implemented</PackageReleaseNotes>
+    <PackageReleaseNotes>Added Resilience, Observability and Health Checks.</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/leoxramadani/RequestGuardKit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -37,6 +37,7 @@
   <ItemGroup>
     <PackageReference Include="StackExchange.Redis" Version="2.*" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.*" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions" Version="10.*" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.*" />
   </ItemGroup>
 

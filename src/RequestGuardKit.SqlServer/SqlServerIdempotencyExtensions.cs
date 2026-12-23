@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using RequestGuardKit.Core;
 
 namespace RequestGuardKit.SqlServer;
@@ -25,6 +27,32 @@ public static class SqlServerIdempotencyExtensions
                 schemaName,
                 tableName,
                 sp.GetService<TimeProvider>())));
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers <see cref="SqlServerIdempotencyCleanupService"/> as a hosted background service
+    /// to periodically delete expired idempotency records.
+    /// </summary>
+    public static IServiceCollection AddIdempotencySqlServerCleanup(
+        this IServiceCollection services,
+        string connectionString,
+        Action<SqlServerIdempotencyCleanupOptions>? configure = null,
+        string schemaName = "dbo",
+        string tableName = "IdempotencyRecords")
+    {
+        var optionsBuilder = services.AddOptions<SqlServerIdempotencyCleanupOptions>();
+        if (configure is not null)
+            optionsBuilder.Configure(configure);
+
+        services.AddHostedService(sp => new SqlServerIdempotencyCleanupService(
+            connectionString,
+            sp.GetRequiredService<IOptions<SqlServerIdempotencyCleanupOptions>>(),
+            sp.GetRequiredService<ILogger<SqlServerIdempotencyCleanupService>>(),
+            schemaName,
+            tableName,
+            sp.GetService<TimeProvider>()));
 
         return services;
     }

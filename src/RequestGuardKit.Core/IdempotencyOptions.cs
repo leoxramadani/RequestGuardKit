@@ -114,6 +114,35 @@ public sealed class IdempotencyOptions
     /// the key is released. Defaults to 10 MB.
     /// </summary>
     public long MaxResponseBodyBytes { get; set; } = 10 * 1024 * 1024;
+
+    /// <summary>
+    /// What to do when the idempotency store throws an unexpected exception
+    /// (for example, Redis or SQL Server is temporarily unreachable).
+    /// Defaults to <see cref="FailureBehavior.FailClosed"/>.
+    /// </summary>
+    public FailureBehavior OnStoreFailure { get; set; } = FailureBehavior.FailClosed;
+
+    /// <summary>
+    /// HTTP status code returned to the client when the idempotency store fails
+    /// and <see cref="FailureBehavior.FailClosed"/> is active. Defaults to 503.
+    /// </summary>
+    public int StoreFailureStatusCode { get; set; } = 503;
+}
+
+/// <summary>Specifies how the middleware behaves when the idempotency store fails.</summary>
+public enum FailureBehavior
+{
+    /// <summary>
+    /// Reject the request with <see cref="IdempotencyOptions.StoreFailureStatusCode"/> (default 503)
+    /// when the store is unavailable.
+    /// </summary>
+    FailClosed,
+
+    /// <summary>
+    /// Log a warning and allow the request to execute without idempotency protection
+    /// when the store is unavailable.
+    /// </summary>
+    FailOpen
 }
 
 /// <summary>Specifies how the middleware behaves on concurrent duplicate requests.</summary>

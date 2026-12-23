@@ -6,6 +6,15 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.4.0-preview.1] – 2026-12-23
+
+### Added
+- **Resilience**: `FailureBehavior` (`FailClosed` / `FailOpen`), `IdempotencyOptions.OnStoreFailure`, and `IdempotencyOptions.StoreFailureStatusCode` (default `503`) to control behavior when the idempotency store is unreachable
+- **Observability**: `IdempotencyDiagnostics` with OpenTelemetry-compatible `ActivitySource` (`"RequestGuardKit"`) and `Meter` (`idempotency.hits`, `idempotency.misses`, `idempotency.conflicts`, `idempotency.fingerprint_mismatches`, `idempotency.store.errors`)
+- **Health Checks**: `RedisIdempotencyHealthCheck` (`PING`) and `SqlServerIdempotencyHealthCheck` (`SELECT 1`)
+- **SQL Server Background Cleanup**: `SqlServerIdempotencyCleanupService` (`BackgroundService`), `SqlServerIdempotencyCleanupOptions`, and `AddIdempotencySqlServerCleanup()` for batched deletion of expired records
+- **Per-Endpoint Overrides**: `ExpirationSeconds`, `RequireKey`, and `OnStoreFailure` properties on `[Idempotent]` plus `RequireIdempotency(Action<IdempotentAttribute>)` overloads for minimal APIs and route groups
+
 ## [0.3.2-preview.1] – 2026-12-15
 
 ### Added
