@@ -28,10 +28,16 @@ This document tracks the release notes for each of the four **RequestGuardKit** 
 - Designed a custom IT-style logo (`assets/logo.svg` and `assets/icon.png`) featuring a geometric shield guarding JSON `{ }` braces—no text or acronyms—and wired `<PackageIcon>` into all four `.csproj` files.
 - Added the `[Idempotent]` attribute (`IdempotentAttribute` + `IdempotentResourceFilter`) in `RequestGuardKit.AspNetCore` for opt-in idempotency on MVC controllers and individual actions without global middleware.
 
-### 6. Pre-Release Hardening & Unification (Unreleased)
+### 6. Pre-Release Hardening & Unification (`0.3.2-preview.1`)
 - **Security**: Added `IIdempotencyScopeProvider` for per-user/tenant key isolation, `AllowedResponseHeaders` allowlist (blocking `Set-Cookie` replay), and query-string-aware fingerprinting (`RequestFingerprintContext`).
 - **Unified Pipeline**: Replaced the duplicated middleware, resource filter, and endpoint filter with metadata-only `[Idempotent]` / `.RequireIdempotency()`, `IdempotencyMiddleware`, and `IdempotencyExecutor`.
 - **Reliability**: Added `LockTimeout` crash-recovery takeover, expiry enforcement in InMemory and SQL Server, `ShouldCache` (releasing on 5xx by default), `MaxResponseBodyBytes`, `ProblemDetails` responses, `Retry-After` on 409s, and `TimeProvider` support.
+
+### 7. Resilience, Observability, Cleanup & Per-Endpoint Overrides (`0.4.0-preview.1`)
+- **Resilience**: Added `FailureBehavior` (`FailClosed` vs. `FailOpen`) and `StoreFailureStatusCode` so APIs can either return `503` or gracefully bypass idempotency during a store outage.
+- **Observability**: Added `IdempotencyDiagnostics` (`ActivitySource` + `Meter` counters) and `IHealthCheck` implementations for Redis (`RedisIdempotencyHealthCheck`) and SQL Server (`SqlServerIdempotencyHealthCheck`).
+- **SQL Server Cleanup**: Added `SqlServerIdempotencyCleanupService` (`IHostedService`) and `AddIdempotencySqlServerCleanup()` for periodic batched deletion of expired rows.
+- **Per-Endpoint Overrides**: Added `ExpirationSeconds`, `RequireKey`, and `OnStoreFailure` overrides on `[Idempotent]` and `.RequireIdempotency(...)`.
 
 ### `RequestGuardKit.Core`
 - **0.1.0-preview.1**

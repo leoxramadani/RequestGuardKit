@@ -31,14 +31,16 @@ Content-Type: application/json
 
 ---
 
-## Features (v0.1)
+## Features
 
 - `Idempotency-Key` HTTP header support
-- Unified `IdempotencyMiddleware` (`UseIdempotency()`) supporting global mode (`ApplyGlobally = true`) or opt-in endpoint metadata (`[Idempotent]` and `.RequireIdempotency()`)
+- Unified `IdempotencyMiddleware` (`UseIdempotency()`) supporting global mode (`ApplyGlobally = true`) or opt-in endpoint metadata (`[Idempotent]` and `.RequireIdempotency()`) with per-endpoint overrides (`ExpirationSeconds`, `RequireKey`, `OnStoreFailure`)
 - Per-user/tenant key scoping (`IIdempotencyScopeProvider`) and response header allowlist (`AllowedResponseHeaders`)
 - Request fingerprinting (SHA-256 over method, path, query string, and body) to block key reuse with different payloads
+- **Resilience**: Configurable `FailureBehavior` (`FailClosed` 503 vs. `FailOpen`) when the store is unavailable
+- **Observability**: Built-in OpenTelemetry `ActivitySource` and `Meter` (`IdempotencyDiagnostics`) plus `IHealthCheck` implementations for Redis and SQL Server
 - **Redis** storage provider (atomic `SET NX` + Lua compare-and-swap)
-- **SQL Server** storage provider (unique index + Dapper)
+- **SQL Server** storage provider (unique index + Dapper + optional `SqlServerIdempotencyCleanupService` background purge)
 - **In-memory** provider (unit testing / single-instance dev)
 - Configurable TTL, conflict behavior (409 or wait-and-retry), and status codes
 - Response replay with `X-Idempotency-Replayed` header
