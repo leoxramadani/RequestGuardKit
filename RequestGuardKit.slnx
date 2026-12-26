@@ -5,6 +5,7 @@
   <Folder Name="/src/">
     <Project Path="src/RequestGuardKit.AspNetCore/RequestGuardKit.AspNetCore.csproj" />
     <Project Path="src/RequestGuardKit.Core/RequestGuardKit.Core.csproj" />
+    <Project Path="src/RequestGuardKit.PostgreSql/RequestGuardKit.PostgreSql.csproj" />
     <Project Path="src/RequestGuardKit.Redis/RequestGuardKit.Redis.csproj" />
     <Project Path="src/RequestGuardKit.SqlServer/RequestGuardKit.SqlServer.csproj" />
   </Folder>

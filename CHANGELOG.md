@@ -6,6 +6,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.5.0-preview.1] – 2026-12-26
+
+### Added
+- **OpenAPI / Swagger Integration**: `IdempotencyApiDescriptionProvider` (`IApiDescriptionProvider`) automatically documents the `Idempotency-Key` header parameter and `409` / `422` `ProblemDetails` responses on guarded endpoints
+- **PostgreSQL Provider** (`RequestGuardKit.PostgreSql`): `PostgreSqlIdempotencyStore` (`INSERT ... ON CONFLICT DO NOTHING` + Dapper), `PostgreSqlIdempotencyMigrator.EnsureSchemaAsync`, `PostgreSqlIdempotencyHealthCheck`, and `AddIdempotencyPostgreSql()`
+
 ## [0.4.0-preview.1] – 2026-12-23
 
 ### Added

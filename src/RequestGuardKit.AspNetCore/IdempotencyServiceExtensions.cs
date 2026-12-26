@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using RequestGuardKit.Core;
@@ -36,6 +37,7 @@ public static class IdempotencyServiceExtensions
         services.TryAddSingleton<IIdempotencyScopeProvider, DefaultIdempotencyScopeProvider>();
         services.TryAddSingleton<IIdempotencyStore, InMemoryIdempotencyStore>();
         services.TryAddSingleton<IdempotencyExecutor>();
+        services.TryAddEnumerable(ServiceDescriptor.Transient<IApiDescriptionProvider, IdempotencyApiDescriptionProvider>());
 
         return services;
     }
