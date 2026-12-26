@@ -37,10 +37,11 @@ jobs:
 
       - name: Check pack
         run: |
-          dotnet pack src/RequestGuardKit.Core      -c Release --no-build
+          dotnet pack src/RequestGuardKit.Core       -c Release --no-build
           dotnet pack src/RequestGuardKit.AspNetCore -c Release --no-build
           dotnet pack src/RequestGuardKit.Redis      -c Release --no-build
           dotnet pack src/RequestGuardKit.SqlServer  -c Release --no-build
+          dotnet pack src/RequestGuardKit.PostgreSql -c Release --no-build
 
   integration-tests:
     name: Integration Tests (Docker)
@@ -89,10 +90,11 @@ jobs:
 
       - name: Pack
         run: |
-          dotnet pack src/RequestGuardKit.Core      -c Release -o ./artifacts
+          dotnet pack src/RequestGuardKit.Core       -c Release -o ./artifacts
           dotnet pack src/RequestGuardKit.AspNetCore -c Release -o ./artifacts
           dotnet pack src/RequestGuardKit.Redis      -c Release -o ./artifacts
           dotnet pack src/RequestGuardKit.SqlServer  -c Release -o ./artifacts
+          dotnet pack src/RequestGuardKit.PostgreSql -c Release -o ./artifacts
 
       - name: NuGet Login (OIDC Trusted Publishing)
         id: login
