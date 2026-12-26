@@ -39,6 +39,10 @@ This document tracks the release notes for each of the four **RequestGuardKit** 
 - **SQL Server Cleanup**: Added `SqlServerIdempotencyCleanupService` (`IHostedService`) and `AddIdempotencySqlServerCleanup()` for periodic batched deletion of expired rows.
 - **Per-Endpoint Overrides**: Added `ExpirationSeconds`, `RequireKey`, and `OnStoreFailure` overrides on `[Idempotent]` and `.RequireIdempotency(...)`.
 
+### 8. OpenAPI Integration & PostgreSQL Provider (`0.5.0-preview.1`)
+- **OpenAPI / Swagger**: Added `IdempotencyApiDescriptionProvider` (`IApiDescriptionProvider`) to automatically document the `Idempotency-Key` header and `409`/`422` responses for guarded endpoints.
+- **PostgreSQL Provider**: Added `RequestGuardKit.PostgreSql` with `PostgreSqlIdempotencyStore`, `PostgreSqlIdempotencyMigrator`, `PostgreSqlIdempotencyHealthCheck`, and `AddIdempotencyPostgreSql()`.
+
 ### `RequestGuardKit.Core`
 - **0.1.0-preview.1**
   - Initial preview release with zero external NuGet dependencies (`net10.0`).

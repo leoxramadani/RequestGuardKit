@@ -38,9 +38,11 @@ Content-Type: application/json
 - Per-user/tenant key scoping (`IIdempotencyScopeProvider`) and response header allowlist (`AllowedResponseHeaders`)
 - Request fingerprinting (SHA-256 over method, path, query string, and body) to block key reuse with different payloads
 - **Resilience**: Configurable `FailureBehavior` (`FailClosed` 503 vs. `FailOpen`) when the store is unavailable
-- **Observability**: Built-in OpenTelemetry `ActivitySource` and `Meter` (`IdempotencyDiagnostics`) plus `IHealthCheck` implementations for Redis and SQL Server
+- **Observability**: Built-in OpenTelemetry `ActivitySource` and `Meter` (`IdempotencyDiagnostics`) plus `IHealthCheck` implementations for Redis, SQL Server, and PostgreSQL
+- **OpenAPI / Swagger**: Automatic `Idempotency-Key` header parameter and `409`/`422` response documentation via `IdempotencyApiDescriptionProvider`
 - **Redis** storage provider (atomic `SET NX` + Lua compare-and-swap)
 - **SQL Server** storage provider (unique index + Dapper + optional `SqlServerIdempotencyCleanupService` background purge)
+- **PostgreSQL** storage provider (`INSERT ... ON CONFLICT DO NOTHING` + Npgsql + Dapper)
 - **In-memory** provider (unit testing / single-instance dev)
 - Configurable TTL, conflict behavior (409 or wait-and-retry), and status codes
 - Response replay with `X-Idempotency-Replayed` header
